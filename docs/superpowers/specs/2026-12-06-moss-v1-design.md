@@ -121,7 +121,7 @@ Chạy trên ComfyUI đang chạy ở `127.0.0.1:8188` (session khác đang dùn
 1. `check_moss_v1.py`: mọi link trỏ đúng node/slot, node type có trong `/object_info`, tên model/LoRA có trong danh sách của loader, giá trị mặc định đúng bảng trên.
 2. Mở từng workflow trong browser pane, lấy API prompt bằng `app.graphToPrompt()` (dự phòng: chạy 1 lượt rồi lấy từ `/history`).
 3. `tools/moss_v1/run_tests.py`: đổi công tắc/seed/index trong API prompt theo ma trận, `POST /prompt`, đợi xong, lưu prompt cuối (PreviewAny), output LLM, thời gian, tên file ảnh vào `tools/moss_v1/runs/<bộ>.json`.
-4. Contact sheet mỗi bộ (hàng = mẫu, cột = cấu hình), lưu `ComfyUI/output/MOSS_2026_12_06/v1_test_sheets/`.
+4. Contact sheet mỗi bộ (hàng = mẫu, cột = cấu hình), lưu `ComfyResult/MOSS_2026_12_06/v1_test_sheets/` (thư mục `--output-directory` của server).
 5. Report `docs/superpowers/reports/2026-12-06-moss-v1-test.md`.
 
 Seed cố định theo mẫu: `seed = 1000 + index`, giống nhau ở mọi cấu hình của cùng mẫu.
