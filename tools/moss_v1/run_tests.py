@@ -4,6 +4,7 @@ usage: run_tests.py SUITE [--smoke]    SUITE: t2i | i2i | edit
 Reads the API prompt exported from the UI (ComfyUI/user/default/moss_v1/api_<suite>.json) and writes
 tools/moss_v1/runs/<suite>.json (or <suite>_smoke.json) after every run."""
 import argparse
+import datetime
 import json
 import sys
 import time
@@ -20,6 +21,7 @@ API = "http://127.0.0.1:8188"
 API_DIR = W.COMFY / "ComfyUI/user/default/moss_v1"
 RUNS = Path(__file__).parent / "runs"
 CLIENT = str(uuid.uuid4())
+TIMEOUT = 1800  # seconds per run
 OFF = {"refine (LLM)": False, "nsfw": False}
 SUITES = {
     "t2i": {"items": range(6), "configs": {
@@ -49,7 +51,7 @@ def key_by_title(api, title):
     return hits[0]
 
 
-def prepare(api, suite, cfg, idx):
+def prepare(api, suite, cfg, idx, cfg_name="x"):
     p = json.loads(json.dumps(api))
     for title, v in {**cfg, "Seed": 1000 + idx, "random_swap": False}.items():
         p[key_by_title(p, title)]["inputs"]["value"] = v
@@ -63,6 +65,9 @@ def prepare(api, suite, cfg, idx):
         b = p[key_by_title(p, "ImageBatch")]["inputs"]
         b["folder_path"] = b["txt_folder_path"] = str(M.SRC_I2I if suite == "i2i" else M.SRC_EDIT)
         b["index"] = idx
+    d = datetime.date.today()
+    p[key_by_title(p, "Save (A1111 metadata)")]["inputs"]["filename_prefix"] = (
+        f"MOSS_{d:%Y_%m_%d}/MOSS_{suite.upper()}_v1_test_{cfg_name}_{idx}_{1000 + idx}")
     return p
 
 
@@ -71,11 +76,16 @@ def run_one(prompt):
         pid = req("/prompt", {"prompt": prompt, "client_id": CLIENT})["prompt_id"]
     except urllib.error.HTTPError as e:              # validation error: nothing was queued
         return None, {"error": e.read().decode("utf-8", "replace")[:3000]}
-    while True:
+    deadline = time.time() + TIMEOUT
+    while time.time() < deadline:
         time.sleep(3)
-        h = req(f"/history/{pid}").get(pid)
+        try:
+            h = req(f"/history/{pid}").get(pid)
+        except (urllib.error.URLError, OSError) as e:    # server died / restarting
+            return pid, {"error": f"poll failed: {e}", "status": {"status_str": "timeout"}}
         if h and h.get("status", {}).get("completed") is not None:
             return pid, h
+    return pid, {"error": f"no result after {TIMEOUT}s", "status": {"status_str": "timeout"}}
 
 
 def record(suite, cfg_name, idx, pid, h, api):
@@ -111,9 +121,10 @@ if __name__ == "__main__":
     runs = []
     for c, cfg in configs.items():
         for i in items:
-            pid, h = run_one(prepare(api, a.suite, cfg, i))
+            pid, h = run_one(prepare(api, a.suite, cfg, i, c))
             r = record(a.suite, c, i, pid, h, api)
             runs.append(r)
             out_path.write_text(json.dumps(runs, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"{a.suite} {c} #{i} {r['status']} {r['seconds']}s {r['images'][:1]} {r['error'] or ''}", flush=True)
     print("wrote", out_path)
+    sys.exit(0 if all(r["status"] == "success" for r in runs) else 1)
