@@ -189,7 +189,38 @@ def check_i2i(wf):
         assert g.origin(n, "positive") is pos and g.origin(n, "negative") is negc
 
 
-CHECKS = {"t2i": check_t2i, "i2i": check_i2i}
+def check_edit(wf):
+    root, pb, sampler = common(wf, "edit")
+    g, ks, neg = sampler_common(wf, "edit", lambda g: g.node("Edit LoRA"))
+    pick = check_image_source(wf, root, M.SRC_EDIT)
+    edit = g.node("Edit LoRA")
+    assert (wv(edit, "lora_name"), wv(edit, "strength_model")) == (M.LORA_EDIT, 1.0)
+    assert g.origin(edit, "model") == "in:model"
+    assert root.origin(sampler, "image") is pick and root.origin(pb, "prompt_txt") is root.node("ImageBatch")
+    for name in ("image", "llm_see_image"):         # Edit: the LLM never sees the image
+        assert next(i for i in pb["inputs"] if i["name"] == name)["link"] is None
+    assert wv(pb, "llm_see_image") is False
+    assert wv(root.node("Prompt tay"), "value") == M.EDIT_SET[0][1]
+    sc = g.node("Scale ảnh 1 MP")
+    assert g.origin(sc, "image") == "in:image"
+    encs = {k: g.node(f"Edit encode {k}") for k in ("positive", "negative")}
+    for n in encs.values():
+        assert n["type"] == "TextEncodeMOSSImageEdit"
+        assert (wv(n, "edit_format"), wv(n, "image_strength")) == ("Moss-Image-Edit", 1)
+        assert g.origin(n, "clip") == "in:clip" and g.origin(n, "vae") == "in:vae"
+        assert g.origin(n, "images.image_0") is sc
+    assert g.origin(encs["positive"], "prompt") == "in:prompt" and g.origin(encs["negative"], "prompt") is neg
+    size, lat = g.node("Kích thước ảnh"), g.node("Empty Flux2 latent")
+    assert g.origin(size, "image") is sc and g.origin(lat, "width") is size and g.origin(lat, "height") is size
+    for n in ks.values():
+        assert g.origin(n, "positive") is encs["positive"] and g.origin(n, "negative") is encs["negative"]
+        assert g.origin(n, "latent_image") is lat and wv(n, "denoise") == 1
+    cmp_ = root.node("So sánh: gốc | sửa")
+    assert root.origin(cmp_, "image_a") is pick and root.origin(cmp_, "image_b") is sampler
+    assert in_group(wf, "Sampler + Output", cmp_)
+
+
+CHECKS = {"t2i": check_t2i, "i2i": check_i2i, "edit": check_edit}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

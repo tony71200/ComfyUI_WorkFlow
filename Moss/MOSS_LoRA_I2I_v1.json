@@ -1567,7 +1567,7 @@
     },
     {
       "id": 160,
-      "type": "7c4a0d7c-50c3-41c9-a605-e081d803dccd",
+      "type": "7a329d5a-7abe-4b23-bd55-a5e70be8399e",
       "pos": [
         1149.2823445831043,
         68.70813728935917
@@ -2014,7 +2014,7 @@
     },
     {
       "id": 183,
-      "type": "b34800a7-4a59-4248-ae07-65c9384dd198",
+      "type": "75f96173-bef8-410b-8a79-2efb85664b45",
       "pos": [
         2259.2823445831045,
         64.97608963702166
@@ -2485,7 +2485,7 @@
   "definitions": {
     "subgraphs": [
       {
-        "id": "7c4a0d7c-50c3-41c9-a605-e081d803dccd",
+        "id": "7a329d5a-7abe-4b23-bd55-a5e70be8399e",
         "version": 1,
         "state": {
           "lastGroupId": 14,
@@ -2637,7 +2637,7 @@
             ]
           },
           {
-            "id": "0f79ed09-ded8-4763-98cf-7a7b0fcc8c11",
+            "id": "a4c14d15-a1d8-4394-aa89-4a2bf7eebea3",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -2650,7 +2650,7 @@
             ]
           },
           {
-            "id": "f121dd24-34db-4dbf-839e-d86dd16e7143",
+            "id": "aa0d3cf7-f11f-495f-ba24-043deab8423c",
             "name": "llm_see_image",
             "type": "BOOLEAN",
             "linkIds": [
@@ -6679,7 +6679,7 @@
         "extra": {}
       },
       {
-        "id": "b34800a7-4a59-4248-ae07-65c9384dd198",
+        "id": "75f96173-bef8-410b-8a79-2efb85664b45",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -6710,7 +6710,7 @@
         },
         "inputs": [
           {
-            "id": "3ce80ed4-82d4-4022-ae23-a2e683a68b55",
+            "id": "3ed80c6e-8a00-4311-8b2e-df47332438a5",
             "name": "model",
             "type": "MODEL",
             "linkIds": [
@@ -6724,7 +6724,7 @@
             ]
           },
           {
-            "id": "05a35e67-b26b-44fd-9374-510d31ecda6b",
+            "id": "83289004-bb2a-4a46-b71d-55a012f90db4",
             "name": "clip",
             "type": "CLIP",
             "linkIds": [
@@ -6738,7 +6738,7 @@
             ]
           },
           {
-            "id": "5614f423-e617-4b98-96d6-b0756e11a6f9",
+            "id": "320d2efe-9ab2-4b27-8bac-a9f4a57db0a3",
             "name": "vae",
             "type": "VAE",
             "linkIds": [
@@ -6752,7 +6752,7 @@
             ]
           },
           {
-            "id": "5b9963fa-01c8-416e-8760-de5b728c04a1",
+            "id": "5074a7bd-30dc-47ca-9944-bb06052ac03a",
             "name": "prompt",
             "type": "STRING",
             "linkIds": [
@@ -6765,7 +6765,7 @@
             ]
           },
           {
-            "id": "12a4c589-6102-4db4-a77d-7945674173a6",
+            "id": "11f85f84-744d-4955-b87b-f5342836c077",
             "name": "nsfw",
             "type": "BOOLEAN",
             "linkIds": [
@@ -6778,7 +6778,7 @@
             ]
           },
           {
-            "id": "44aefbe8-1628-469f-82f9-9b01b6a51d3a",
+            "id": "75c5c551-42ac-41e3-b55e-1953f50e021a",
             "name": "turbo",
             "type": "BOOLEAN",
             "linkIds": [
@@ -6791,7 +6791,7 @@
             ]
           },
           {
-            "id": "b9abf20d-8d68-44ba-bd64-c2a66411b8cd",
+            "id": "12511a47-ce89-4b4f-b3d7-4ae0a5353811",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -6804,7 +6804,7 @@
             ]
           },
           {
-            "id": "b0479841-d0b8-4d56-9d01-4ba71050c3ff",
+            "id": "5ad558e4-87d5-4f1e-bf57-023e315e8eda",
             "name": "seed",
             "type": "INT",
             "linkIds": [
@@ -6818,7 +6818,7 @@
             ]
           },
           {
-            "id": "9f55ee30-f88c-41bc-b4c3-6ea07cd93f82",
+            "id": "f593dfd1-f76b-496b-98e4-d0927cae8767",
             "name": "denoise",
             "type": "FLOAT",
             "linkIds": [
@@ -6834,7 +6834,7 @@
         ],
         "outputs": [
           {
-            "id": "78e236c0-08b4-4491-863d-78ca4883e161",
+            "id": "b36fd9af-22ed-46b3-b439-6b8238d9e951",
             "name": "IMAGE",
             "type": "IMAGE",
             "linkIds": [

@@ -294,7 +294,65 @@ def build_i2i():
     return wf
 
 
-BUILDERS = {"t2i": build_t2i, "i2i": build_i2i}
+def edit_model(g):
+    n = g.add(T["LoraLoaderModelOnly"], "Edit LoRA", (0, 0), widgets={"lora_name": M.LORA_EDIT, "strength_model": 1.0})
+    g.link("model", None, n, "model")
+    return n
+
+
+def edit_encode(g, neg):
+    """TextEncodeMOSSImageEdit for positive (the edit instruction) and negative, both seeing the 1 MP image."""
+    sc = g.add(T["ImageScaleToTotalPixels"], "Scale ảnh 1 MP", (0, 900),
+               widgets={"upscale_method": "lanczos", "megapixels": 1.0, "resolution_steps": 16})
+    g.link("image", None, sc, "image")
+    out = []
+    for title, text_src, y in (("Edit encode positive", "prompt", 0), ("Edit encode negative", neg, 320)):
+        n = g.add(T["TextEncodeMOSSImageEdit"], title, (700, y),
+                  widgets={"edit_format": "Moss-Image-Edit", "image_strength": 1})
+        g.link("clip", None, n, "clip")
+        g.link(text_src, "output", n, "prompt")
+        g.link(sc, 0, n, "images.image_0")
+        g.link("vae", None, n, "vae")
+        out.append(n)
+    return out[0], out[1]
+
+
+def edit_latent(g):
+    sc = g.node("Scale ảnh 1 MP")
+    size = g.add(T["GetImageSize"], "Kích thước ảnh", (340, 1100))
+    g.link(sc, 0, size, "image")
+    lat = g.add(T["EmptyFlux2LatentImage"], "Empty Flux2 latent", (700, 640), widgets={"batch_size": 1})
+    g.link(size, "width", lat, "width")
+    g.link(size, "height", lat, "height")
+    return lat
+
+
+EDIT_IN = [("model", "MODEL"), ("clip", "CLIP"), ("vae", "VAE"), ("prompt", "STRING"), ("nsfw", "BOOLEAN"),
+           ("turbo", "BOOLEAN"), ("image", "IMAGE"), ("seed", "INT")]
+
+
+def build_edit():
+    wf = W.load(KREA_I2I)
+    root, pb = common(wf, "edit")
+    set_batch_folder(root, M.SRC_EDIT)
+    W.set_w(root.node("Prompt tay"), "value", M.EDIT_SET[0][1])
+    pick = image_switch(wf, root)
+    g, _ = sampler(wf, "edit", EDIT_IN, edit_model, edit_encode, edit_latent)
+    inst = replace_sampler(wf, root, g)
+    wire_sampler(root, inst)
+    root.link(pick, "output", inst, "image")
+    save = root.node("Save (A1111 metadata)")
+    cmp_ = root.add(T["Image Comparer (rgthree)"], "So sánh: gốc | sửa",
+                    (save["pos"][0], save["pos"][1] + save["size"][1] + 60),
+                    widgets={"rgthree_comparer": {"images": []}})
+    root.link(pick, "output", cmp_, "image_a")
+    root.link(inst, "IMAGE", cmp_, "image_b")
+    W.fit_group(wf, "Sampler + Output", [cmp_])
+    finish(wf, root, inst, "edit")
+    return wf
+
+
+BUILDERS = {"t2i": build_t2i, "i2i": build_i2i, "edit": build_edit}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
