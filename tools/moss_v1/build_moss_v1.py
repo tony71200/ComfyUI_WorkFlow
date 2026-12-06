@@ -237,7 +237,64 @@ def build_t2i():
     return wf
 
 
-BUILDERS = {"t2i": build_t2i}
+SOURCE_GROUP = "Ảnh + prompt nguồn (tay / folder)"
+
+
+def image_switch(wf, root):
+    """Root switch ImageBatch / Ảnh tay on the folder toggle: one image goes to the Prompt Builder and the sampler."""
+    batch, manual = root.node("ImageBatch"), root.node("Ảnh tay")
+    use_batch = root.node(lambda n: (n.get("title") or "").startswith("⚡"))
+    pick = root.add(T["ComfySwitchNode"], "Ảnh: batch / tay", types=sw_types("IMAGE"))
+    root.link(batch, "image", pick, "on_true")
+    root.link(manual, "image", pick, "on_false")
+    root.link(use_batch, 0, pick, "switch")
+    W.set_w(use_batch, "value", True)
+    W.place_in_group(wf, SOURCE_GROUP, [pick])
+    return pick
+
+
+def set_batch_folder(root, folder):
+    batch = root.node("ImageBatch")
+    for k, v in (("folder_path", str(folder)), ("txt_folder_path", str(folder)), ("index", 0)):
+        W.set_w(batch, k, v)
+
+
+def encode_latent(g):
+    sc = g.add(T["ImageScaleToTotalPixels"], "Scale ảnh (megapixels)", (0, 900),
+               widgets={"upscale_method": "lanczos", "megapixels": 1.0, "resolution_steps": 16})
+    g.link("image", None, sc, "image")
+    enc = g.add(T["VAEEncode"], "VAE Encode ảnh gốc", (340, 900))
+    g.link(sc, 0, enc, "pixels")
+    g.link("vae", None, enc, "vae")
+    return enc
+
+
+I2I_IN = [("model", "MODEL"), ("clip", "CLIP"), ("vae", "VAE"), ("prompt", "STRING"), ("nsfw", "BOOLEAN"),
+          ("turbo", "BOOLEAN"), ("image", "IMAGE"), ("seed", "INT"), ("denoise", "FLOAT")]
+
+
+def build_i2i():
+    wf = W.load(KREA_I2I)
+    root, pb = common(wf, "i2i")
+    set_batch_folder(root, M.SRC_I2I)
+    pick = image_switch(wf, root)
+    see = root.add(T["PrimitiveBoolean"], "llm_see_image", widgets={"value": False})
+    den = root.add(T["PrimitiveFloat"], "denoise", widgets={"value": 0.6})
+    W.place_in_group(wf, "Switcher", [see, den])
+    root.link(pick, "output", pb, "image")
+    root.link(see, 0, pb, "llm_see_image")
+    g, ks = sampler(wf, "i2i", I2I_IN, lambda g: "model", clip_encode, encode_latent)
+    for n in ks.values():
+        g.link("denoise", None, n, "denoise")
+    inst = replace_sampler(wf, root, g)
+    wire_sampler(root, inst)
+    root.link(pick, "output", inst, "image")
+    root.link(den, 0, inst, "denoise")
+    finish(wf, root, inst, "i2i")
+    return wf
+
+
+BUILDERS = {"t2i": build_t2i, "i2i": build_i2i}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

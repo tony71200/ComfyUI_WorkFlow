@@ -158,7 +158,38 @@ def check_object_info(wf, info):
         print("WARNING: edit LoRA not installed:", M.LORA_EDIT)
 
 
-CHECKS = {"t2i": check_t2i}
+def check_image_source(wf, root, folder):
+    batch, manual = root.node("ImageBatch"), root.node("Ảnh tay")
+    use_batch = root.node(lambda n: (n.get("title") or "").startswith("⚡"))
+    pick = root.node("Ảnh: batch / tay")
+    assert root.origin(pick, "switch") is use_batch and wv(use_batch, "value") is True
+    assert root.origin(pick, "on_true") is batch and root.origin(pick, "on_false") is manual
+    assert in_group(wf, "Ảnh + prompt nguồn (tay / folder)", pick)
+    assert wv(batch, "folder_path") == wv(batch, "txt_folder_path") == str(folder) and wv(batch, "index") == 0
+    return pick
+
+
+def check_i2i(wf):
+    root, pb, sampler = common(wf, "i2i")
+    g, ks, neg = sampler_common(wf, "i2i", lambda g: "in:model")
+    pick = check_image_source(wf, root, M.SRC_I2I)
+    see, den = root.node("llm_see_image"), root.node("denoise")
+    assert wv(see, "value") is False and wv(den, "value") == 0.6
+    assert in_group(wf, "Switcher", see) and in_group(wf, "Switcher", den)
+    assert root.origin(pb, "image") is pick and root.origin(pb, "llm_see_image") is see
+    assert root.origin(pb, "prompt_txt") is root.node("ImageBatch")
+    assert root.origin(sampler, "image") is pick and root.origin(sampler, "denoise") is den
+    sc, enc = g.node("Scale ảnh (megapixels)"), g.node("VAE Encode ảnh gốc")
+    assert (wv(sc, "upscale_method"), wv(sc, "megapixels"), wv(sc, "resolution_steps")) == ("lanczos", 1.0, 16)
+    assert g.origin(sc, "image") == "in:image" and g.origin(enc, "pixels") is sc and g.origin(enc, "vae") == "in:vae"
+    pos, negc = g.node("CLIP Encode positive"), g.node("CLIP Encode negative")
+    assert g.origin(pos, "text") == "in:prompt" and g.origin(negc, "text") is neg
+    for n in ks.values():
+        assert g.origin(n, "latent_image") is enc and g.origin(n, "denoise") == "in:denoise"
+        assert g.origin(n, "positive") is pos and g.origin(n, "negative") is negc
+
+
+CHECKS = {"t2i": check_t2i, "i2i": check_i2i}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
