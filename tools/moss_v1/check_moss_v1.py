@@ -200,6 +200,8 @@ def check_edit(wf):
     for name in ("image", "llm_see_image"):         # Edit: the LLM never sees the image
         assert next(i for i in pb["inputs"] if i["name"] == name)["link"] is None
     assert wv(pb, "llm_see_image") is False
+    pbg = W.Graph(wf, next(s for s in W.subgraphs(wf) if s["name"] == M.PB_NAME))
+    assert pbg.node(M.TITLE["S4"])["widgets_values_named"]["string_b"] == M.EDIT_S4
     assert wv(root.node("Prompt tay"), "value") == M.EDIT_SET[0][1]
     sc = g.node("Scale ảnh 1 MP")
     assert g.origin(sc, "image") == "in:image"

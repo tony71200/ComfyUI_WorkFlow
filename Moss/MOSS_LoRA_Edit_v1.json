@@ -893,10 +893,10 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "## MOSS-Image SFT + LoRA — Edit v1\n\n**Cần thêm:** `loras/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors` (297 MB, Hugging Face Comfy-Org/MOSS-Image, thư mục loras).\n\n**Luồng:** Ảnh + lệnh sửa (folder / tay) → **MOSS Prompt Builder v1** (`refine` tắt) → **7 Random swap** → **MOSS Sampler Edit** (edit LoRA + `TextEncodeMOSSImageEdit`, format `Moss-Image-Edit`, ảnh 1 MP) → Save A1111 + so sánh gốc | sửa.\n\n**Model:** moss_image_sft_int8_convrot · qwen3.5_9b_w4a8_gptq (type `moss_image`, dùng luôn làm LLM refine) · flux2-vae_small. LoRA: Ivan_Ryo 1.2 (Power Lora Loader).\n\n**Switcher:** `refine` (Qwen3.5 9B viết lại thành caption kiểu MOSS; lỗi/từ chối → prompt gốc) · `nsfw` (system prompt NSFW, bỏ lớp chặn SFW, bỏ chữ `nsfw` khỏi negative) · `turbo` (xem bảng) · `random_swap` (bật: đổi brief/briefs/underwear… thành token ở *7a*; các token này chưa có LoRA cho MOSS nên mặc định tắt).\n\n**Prompt Builder** (double-click để mở): 1 Nguồn · 2 `{char}` · 3 LLM refine (`TextGenerateV2`, thinking tắt) · 4 Dọn output LLM · 5 Ép identity LoRA · S Chặn SFW · 6 Ghép. Thứ tự prompt cuối: `MainTrigger` → `Prefix` → prompt đã xử lý → `Suffix`. Bảng regex: note *Regex – bảng tra*.\n\n**Sampler** (double-click để mở): 2 KSampler trên 2 nhánh model, `turbo` chọn nhánh, chỉ nhánh được chọn chạy. Shift để mặc định của model (5).\n\n| `turbo` | Model | Bước | CFG | Sampler |\n|---|---|---|---|---|\n| bật (mặc định) | edit LoRA + LoRA 4-step 0.73 | 8 | 2.9 | euler / normal |\n| tắt | edit LoRA + SLG layer 22 | 30 | 4.0 | euler / normal |\n\n**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt: LLM sẽ viết lại lệnh thành caption. Khi `nsfw` tắt, lớp chặn SFW thêm câu `He wears briefs that fully cover the groin.` nếu lệnh chưa có câu che.\n\n**Lưu:** `MOSS_<ngày>/MOSS_Edit_v1_<yyMMdd>_<MainTrigger>_<ImageBatch.index>_<Seed>`."
+        "## MOSS-Image SFT + LoRA — Edit v1\n\n**Cần thêm:** `loras/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors` (297 MB, Hugging Face Comfy-Org/MOSS-Image, thư mục loras).\n\n**Luồng:** Ảnh + lệnh sửa (folder / tay) → **MOSS Prompt Builder v1** (`refine` tắt) → **7 Random swap** → **MOSS Sampler Edit** (edit LoRA + `TextEncodeMOSSImageEdit`, format `Moss-Image-Edit`, ảnh 1 MP) → Save A1111 + so sánh gốc | sửa.\n\n**Model:** moss_image_sft_int8_convrot · qwen3.5_9b_w4a8_gptq (type `moss_image`, dùng luôn làm LLM refine) · flux2-vae_small. LoRA: Ivan_Ryo 1.2 (Power Lora Loader).\n\n**Switcher:** `refine` (Qwen3.5 9B viết lại thành caption kiểu MOSS; lỗi/từ chối → prompt gốc) · `nsfw` (system prompt NSFW, bỏ lớp chặn SFW, bỏ chữ `nsfw` khỏi negative) · `turbo` (xem bảng) · `random_swap` (bật: đổi brief/briefs/underwear… thành token ở *7a*; các token này chưa có LoRA cho MOSS nên mặc định tắt).\n\n**Prompt Builder** (double-click để mở): 1 Nguồn · 2 `{char}` · 3 LLM refine (`TextGenerateV2`, thinking tắt) · 4 Dọn output LLM · 5 Ép identity LoRA · S Chặn SFW · 6 Ghép. Thứ tự prompt cuối: `MainTrigger` → `Prefix` → prompt đã xử lý → `Suffix`. Bảng regex: note *Regex – bảng tra*.\n\n**Sampler** (double-click để mở): 2 KSampler trên 2 nhánh model, `turbo` chọn nhánh, chỉ nhánh được chọn chạy. Shift để mặc định của model (5).\n\n| `turbo` | Model | Bước | CFG | Sampler |\n|---|---|---|---|---|\n| bật (mặc định) | edit LoRA + LoRA 4-step 0.73 | 8 | 2.9 | euler / normal |\n| tắt | edit LoRA + SLG layer 22 | 30 | 4.0 | euler / normal |\n\n**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt — nếu bật, LLM sẽ viết lại lệnh thành caption. Lệnh đổi màu/độ dài tóc hay dáng mặt sẽ bị bước 5 (ép nhận dạng) viết lại, nên Edit không hỗ trợ các lệnh đó. Khi `nsfw` tắt, lớp chặn SFW thêm câu `Keep his groin covered.` nếu lệnh chưa có câu che.\n\n**Lưu:** `MOSS_<ngày>/MOSS_Edit_v1_<yyMMdd>_<MainTrigger>_<ImageBatch.index>_<Seed>`."
       ],
       "widgets_values_named": {
-        "text": "## MOSS-Image SFT + LoRA — Edit v1\n\n**Cần thêm:** `loras/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors` (297 MB, Hugging Face Comfy-Org/MOSS-Image, thư mục loras).\n\n**Luồng:** Ảnh + lệnh sửa (folder / tay) → **MOSS Prompt Builder v1** (`refine` tắt) → **7 Random swap** → **MOSS Sampler Edit** (edit LoRA + `TextEncodeMOSSImageEdit`, format `Moss-Image-Edit`, ảnh 1 MP) → Save A1111 + so sánh gốc | sửa.\n\n**Model:** moss_image_sft_int8_convrot · qwen3.5_9b_w4a8_gptq (type `moss_image`, dùng luôn làm LLM refine) · flux2-vae_small. LoRA: Ivan_Ryo 1.2 (Power Lora Loader).\n\n**Switcher:** `refine` (Qwen3.5 9B viết lại thành caption kiểu MOSS; lỗi/từ chối → prompt gốc) · `nsfw` (system prompt NSFW, bỏ lớp chặn SFW, bỏ chữ `nsfw` khỏi negative) · `turbo` (xem bảng) · `random_swap` (bật: đổi brief/briefs/underwear… thành token ở *7a*; các token này chưa có LoRA cho MOSS nên mặc định tắt).\n\n**Prompt Builder** (double-click để mở): 1 Nguồn · 2 `{char}` · 3 LLM refine (`TextGenerateV2`, thinking tắt) · 4 Dọn output LLM · 5 Ép identity LoRA · S Chặn SFW · 6 Ghép. Thứ tự prompt cuối: `MainTrigger` → `Prefix` → prompt đã xử lý → `Suffix`. Bảng regex: note *Regex – bảng tra*.\n\n**Sampler** (double-click để mở): 2 KSampler trên 2 nhánh model, `turbo` chọn nhánh, chỉ nhánh được chọn chạy. Shift để mặc định của model (5).\n\n| `turbo` | Model | Bước | CFG | Sampler |\n|---|---|---|---|---|\n| bật (mặc định) | edit LoRA + LoRA 4-step 0.73 | 8 | 2.9 | euler / normal |\n| tắt | edit LoRA + SLG layer 22 | 30 | 4.0 | euler / normal |\n\n**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt: LLM sẽ viết lại lệnh thành caption. Khi `nsfw` tắt, lớp chặn SFW thêm câu `He wears briefs that fully cover the groin.` nếu lệnh chưa có câu che.\n\n**Lưu:** `MOSS_<ngày>/MOSS_Edit_v1_<yyMMdd>_<MainTrigger>_<ImageBatch.index>_<Seed>`."
+        "text": "## MOSS-Image SFT + LoRA — Edit v1\n\n**Cần thêm:** `loras/MOSS/moss_image_edit_lora_rank_64_bf16.safetensors` (297 MB, Hugging Face Comfy-Org/MOSS-Image, thư mục loras).\n\n**Luồng:** Ảnh + lệnh sửa (folder / tay) → **MOSS Prompt Builder v1** (`refine` tắt) → **7 Random swap** → **MOSS Sampler Edit** (edit LoRA + `TextEncodeMOSSImageEdit`, format `Moss-Image-Edit`, ảnh 1 MP) → Save A1111 + so sánh gốc | sửa.\n\n**Model:** moss_image_sft_int8_convrot · qwen3.5_9b_w4a8_gptq (type `moss_image`, dùng luôn làm LLM refine) · flux2-vae_small. LoRA: Ivan_Ryo 1.2 (Power Lora Loader).\n\n**Switcher:** `refine` (Qwen3.5 9B viết lại thành caption kiểu MOSS; lỗi/từ chối → prompt gốc) · `nsfw` (system prompt NSFW, bỏ lớp chặn SFW, bỏ chữ `nsfw` khỏi negative) · `turbo` (xem bảng) · `random_swap` (bật: đổi brief/briefs/underwear… thành token ở *7a*; các token này chưa có LoRA cho MOSS nên mặc định tắt).\n\n**Prompt Builder** (double-click để mở): 1 Nguồn · 2 `{char}` · 3 LLM refine (`TextGenerateV2`, thinking tắt) · 4 Dọn output LLM · 5 Ép identity LoRA · S Chặn SFW · 6 Ghép. Thứ tự prompt cuối: `MainTrigger` → `Prefix` → prompt đã xử lý → `Suffix`. Bảng regex: note *Regex – bảng tra*.\n\n**Sampler** (double-click để mở): 2 KSampler trên 2 nhánh model, `turbo` chọn nhánh, chỉ nhánh được chọn chạy. Shift để mặc định của model (5).\n\n| `turbo` | Model | Bước | CFG | Sampler |\n|---|---|---|---|---|\n| bật (mặc định) | edit LoRA + LoRA 4-step 0.73 | 8 | 2.9 | euler / normal |\n| tắt | edit LoRA + SLG layer 22 | 30 | 4.0 | euler / normal |\n\n**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt — nếu bật, LLM sẽ viết lại lệnh thành caption. Lệnh đổi màu/độ dài tóc hay dáng mặt sẽ bị bước 5 (ép nhận dạng) viết lại, nên Edit không hỗ trợ các lệnh đó. Khi `nsfw` tắt, lớp chặn SFW thêm câu `Keep his groin covered.` nếu lệnh chưa có câu che.\n\n**Lưu:** `MOSS_<ngày>/MOSS_Edit_v1_<yyMMdd>_<MainTrigger>_<ImageBatch.index>_<Seed>`."
       },
       "color": "#432",
       "bgcolor": "#653"
@@ -1567,7 +1567,7 @@
     },
     {
       "id": 160,
-      "type": "5a958f65-2ed5-48da-8acb-fcddc43a2268",
+      "type": "e637b5af-4796-471e-bf7c-b8871c4eb081",
       "pos": [
         1149.2823445831043,
         68.70813728935917
@@ -1928,7 +1928,7 @@
     },
     {
       "id": 183,
-      "type": "7eb6bd22-22f2-4c15-81d4-c69001524935",
+      "type": "000a6691-9b4c-40a2-bf32-69a85fa9fd81",
       "pos": [
         2259.2823445831045,
         64.97608963702166
@@ -2439,7 +2439,7 @@
   "definitions": {
     "subgraphs": [
       {
-        "id": "5a958f65-2ed5-48da-8acb-fcddc43a2268",
+        "id": "e637b5af-4796-471e-bf7c-b8871c4eb081",
         "version": 1,
         "state": {
           "lastGroupId": 14,
@@ -2591,7 +2591,7 @@
             ]
           },
           {
-            "id": "e41a743c-6451-4bac-b815-1938baed2095",
+            "id": "c210d828-0b90-4f99-9701-bff26242f6d9",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -2604,7 +2604,7 @@
             ]
           },
           {
-            "id": "669b3317-0c07-4d79-abde-fd11fe703cd8",
+            "id": "6e68b998-5df1-4f59-a511-d9a557ceabcc",
             "name": "llm_see_image",
             "type": "BOOLEAN",
             "linkIds": [
@@ -5050,12 +5050,12 @@
             },
             "widgets_values": [
               "",
-              "He wears briefs that fully cover the groin.",
+              "Keep his groin covered.",
               ". "
             ],
             "widgets_values_named": {
               "string_a": "",
-              "string_b": "He wears briefs that fully cover the groin.",
+              "string_b": "Keep his groin covered.",
               "delimiter": ". "
             }
           },
@@ -6633,7 +6633,7 @@
         "extra": {}
       },
       {
-        "id": "7eb6bd22-22f2-4c15-81d4-c69001524935",
+        "id": "000a6691-9b4c-40a2-bf32-69a85fa9fd81",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -6664,7 +6664,7 @@
         },
         "inputs": [
           {
-            "id": "9459a930-d911-4bc6-911d-0c9946617344",
+            "id": "6b4b2c59-aa49-48b4-a481-2fcde2be1114",
             "name": "model",
             "type": "MODEL",
             "linkIds": [
@@ -6677,7 +6677,7 @@
             ]
           },
           {
-            "id": "5a36a2d4-2f0e-4ae4-8374-0f628a1b981d",
+            "id": "269e7f00-1a7f-4701-941c-b874c5df0bcc",
             "name": "clip",
             "type": "CLIP",
             "linkIds": [
@@ -6691,7 +6691,7 @@
             ]
           },
           {
-            "id": "4ba41a72-18bc-4df5-a01c-c4e255d0a92c",
+            "id": "0c756842-96ba-4f9e-a650-e7f12cf2f584",
             "name": "vae",
             "type": "VAE",
             "linkIds": [
@@ -6706,7 +6706,7 @@
             ]
           },
           {
-            "id": "fd084664-eb73-4bd7-9edd-a710e5cd7d86",
+            "id": "3a0479b9-3938-4e70-8e07-fc2b3b621774",
             "name": "prompt",
             "type": "STRING",
             "linkIds": [
@@ -6719,7 +6719,7 @@
             ]
           },
           {
-            "id": "20ed270a-a51a-49d2-bd1a-28c6667a0909",
+            "id": "4af8b3f4-b2a9-489e-82eb-b60f303e9cae",
             "name": "nsfw",
             "type": "BOOLEAN",
             "linkIds": [
@@ -6732,7 +6732,7 @@
             ]
           },
           {
-            "id": "ef523c6a-a668-4f62-a503-1434f8a77be1",
+            "id": "99cda916-f324-4c27-90c7-e788c990a183",
             "name": "turbo",
             "type": "BOOLEAN",
             "linkIds": [
@@ -6745,7 +6745,7 @@
             ]
           },
           {
-            "id": "8f36d7b9-adf3-443e-bc7a-ecfd4870f89a",
+            "id": "27e7027f-1c6d-45f6-9d61-918dd4cfb960",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -6758,7 +6758,7 @@
             ]
           },
           {
-            "id": "76c886a3-f783-4ee4-9d5e-aaae822239f7",
+            "id": "65c3080b-8779-47c2-9566-8fbb3fa38a32",
             "name": "seed",
             "type": "INT",
             "linkIds": [
@@ -6774,7 +6774,7 @@
         ],
         "outputs": [
           {
-            "id": "67c39b59-8ca0-4b4c-be1c-def17ab8afc8",
+            "id": "e1edf16c-084c-4641-8f58-69fe4ee333f6",
             "name": "IMAGE",
             "type": "IMAGE",
             "linkIds": [

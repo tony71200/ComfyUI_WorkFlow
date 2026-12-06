@@ -25,6 +25,7 @@ NEG_NSFW = "worst quality, bad anatomy, watermark, jpeg artifact"
 KS_T2I = {"turbo": (8, 2.9, "euler", "simple"), "full": (25, 2.5, "er_sde", "simple")}   # steps, cfg, sampler, scheduler
 KS_EDIT = {"turbo": (8, 2.9, "euler", "normal"), "full": (30, 4.0, "euler", "normal")}
 PB_NAME = "MOSS Prompt Builder v1"
+EDIT_S4 = "Keep his groin covered."   # Edit only: SFW sentence that does not contradict "keep ... unchanged"; matches the S3 regex
 PB_INPUTS = ["use_txt", "nsfw", "refine", "prompt_tay", "prompt_txt", "MainTrigger", "clip", "Prefix", "Suffix",
              "image", "llm_see_image"]
 SAMPLER = {"t2i": "MOSS Sampler T2I", "i2i": "MOSS Sampler I2I", "edit": "MOSS Sampler Edit"}
@@ -178,7 +179,7 @@ README = {
 | bật (mặc định) | edit LoRA + LoRA 4-step 0.73 | 8 | 2.9 | euler / normal |
 | tắt | edit LoRA + SLG layer 22 | 30 | 4.0 | euler / normal |
 
-**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt: LLM sẽ viết lại lệnh thành caption. Khi `nsfw` tắt, lớp chặn SFW thêm câu `He wears briefs that fully cover the groin.` nếu lệnh chưa có câu che.
+**Lệnh sửa:** viết như `Change only the X to Y. Keep his face, hair, pose and the background unchanged.` Folder: .txt cùng tên ảnh chứa lệnh. Để `refine` tắt — nếu bật, LLM sẽ viết lại lệnh thành caption. Lệnh đổi màu/độ dài tóc hay dáng mặt sẽ bị bước 5 (ép nhận dạng) viết lại, nên Edit không hỗ trợ các lệnh đó. Khi `nsfw` tắt, lớp chặn SFW thêm câu `Keep his groin covered.` nếu lệnh chưa có câu che.
 
 **Lưu:** `MOSS_<ngày>/MOSS_Edit_v1_<yyMMdd>_<MainTrigger>_<ImageBatch.index>_<Seed>`.""",
 }

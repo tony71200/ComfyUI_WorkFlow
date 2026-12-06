@@ -1,7 +1,8 @@
 """Build workflow/Moss/MOSS_LoRA_{T2I,I2I,Edit}_v1.json from the Krea2 v4 files (spec 2026-12-06-moss-v1-design).
 
 usage: build_moss_v1.py [t2i|i2i|edit|all]  (default all). Inputs are only read. Each output is also copied to
-ComfyUI/user/default/workflows/ so it shows in the ComfyUI workflow list."""
+ComfyUI/user/default/workflows/ so it shows in the ComfyUI workflow list.
+Rebuilding needs the reference workflows in Moss/ (git-ignored) and the ComfyUI .venv edit template; a fresh clone cannot rebuild."""
 import shutil
 import sys
 from pathlib import Path
@@ -337,6 +338,8 @@ def build_edit():
     set_batch_folder(root, M.SRC_EDIT)
     W.set_w(root.node("Prompt tay"), "value", M.EDIT_SET[0][1])
     pick = image_switch(wf, root)
+    sg = next(s for s in W.subgraphs(wf) if s["name"] == M.PB_NAME)   # edit-safe SFW sentence (matches S3's regex)
+    W.set_w(W.Graph(wf, sg).node(M.TITLE["S4"]), "string_b", M.EDIT_S4)
     g, _ = sampler(wf, "edit", EDIT_IN, edit_model, edit_encode, edit_latent)
     inst = replace_sampler(wf, root, g)
     wire_sampler(root, inst)

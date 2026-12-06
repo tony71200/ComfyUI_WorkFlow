@@ -80,7 +80,7 @@ if __name__ == "__main__":
     for kind in kinds:
         wf = W.load(MOSS_DIR / M.FILE[kind])
         for i, raw in enumerate(inputs(kind)):
-            for nsfw in (False, True):
+            for nsfw in (True, False):   # last = SFW, the one printed
                 final = simulate(wf, raw, nsfw=nsfw)
                 bad = check_final(final, M.TRIGGER[kind], nsfw)
                 assert not bad, (kind, i, nsfw, bad, final[:300])
