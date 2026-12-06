@@ -6,9 +6,14 @@
 !Z-Image +LoRA.json
 !image_krea2_*.json
 !Krea2_*.json
+!Moss/
+Moss/*
+!Moss/MOSS_*.json
 !docs/
 !tools/
 __pycache__/
 
 tools/krea2_v4/out/
 tools/krea2_v4/comfy_server.log
+tools/moss_v1/runs/
+tools/moss_v1/comfy_server.log
